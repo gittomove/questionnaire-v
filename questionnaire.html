@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Медицинская Анкета</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 48px;
+            max-width: 680px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.75em;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin: 32px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #0ea5e9;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-page {
+            display: none;
+        }
+
+        .question-page.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #64748b;
+            font-size: 0.875em;
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .question-title {
+            color: #0f172a;
+            font-size: 1.5em;
+            margin-bottom: 32px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .recording-section {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 24px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .record-button {
+            background: #ffffff;
+            color: #0ea5e9;
+            border: 2px solid #0ea5e9;
+            border-radius: 50%;
+            width: 72px;
+            height: 72px;
+            font-size: 0.875em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .record-button:hover {
+            background: #0ea5e9;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .record-button.recording {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+            animation: recordPulse 2s infinite;
+        }
+
+        @keyframes recordPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .status {
+            color: #64748b;
+            font-size: 0.875em;
+            min-height: 22px;
+        }
+
+        .timer {
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 1.125em;
+            color: #ef4444;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1em;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #0f172a;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            font-size: 0.938em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-family: inherit;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-next {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #0284c7;
+        }
+
+        .btn-submit {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #059669;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            font-size: 0.875em;
+            border: 1px solid #fee2e2;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #0ea5e9;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 32px 16px;
+        }
+
+        .completion-message h2 {
+            color: #10b981;
+            font-size: 1.5em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .completion-message p {
+            color: #64748b;
+            font-size: 1em;
+        }
+
+        .summary {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 24px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 0.875em;
+        }
+
+        .summary-value {
+            color: #0f172a;
+            font-size: 1em;
+        }
+
+        /* Autocomplete dropdown styles */
+        .medicaments-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .medicaments-dropdown.show {
+            display: block;
+        }
+
+        .medicament-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.938em;
+            color: #334155;
+        }
+
+        .medicament-item:last-child {
+            border-bottom: none;
+        }
+
+        .medicament-item:hover {
+            background: #f0f9ff;
+            color: #0284c7;
+        }
+
+        .medicament-item.selected {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        .no-results {
+            padding: 16px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.875em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Медицинская Анкета</h1>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+
+        <!-- Question 1: Weight -->
+        <div class="question-page active" data-question="1">
+            <div class="question-number">Вопрос 1 из 7</div>
+            <h2 class="question-title">Укажите вес</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(1)">
+                    Записать
+                </button>
+                <div class="status" id="status-1">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-1"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-1" placeholder="Например: 70 килограмм">
+
+            <div class="button-group">
+                <button class="btn btn-next" onclick="nextQuestion(1)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 2: Heart Rate -->
+        <div class="question-page" data-question="2">
+            <div class="question-number">Вопрос 2 из 7</div>
+            <h2 class="question-title">Укажите ЧСС</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(2)">
+                    Записать
+                </button>
+                <div class="status" id="status-2">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-2"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-2" placeholder="Например: 72 удара в минуту">
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(2)">Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion(2)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 3: Edema -->
+        <div class="question-page" data-question="3">
+            <div class="question-number">Вопрос 3 из 7</div>
+            <h2 class="question-title">Наличие отеков</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(3)">
+                    Записать
+                </button>
+                <div class="status" id="status-3">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-3"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-3" placeholder="Например: да / нет">
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(3)">Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion(3)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 4: Smoking Status -->
+        <div class="question-page" data-question="4">
+            <div class="question-number">Вопрос 4 из 7</div>
+            <h2 class="question-title">Статус курения</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(4)">
+                    Записать
+                </button>
+                <div class="status" id="status-4">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-4"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-4" placeholder="Например: курю / не курю / бросил">
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(4)">Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion(4)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 5: Number of Cigarettes -->
+        <div class="question-page" data-question="5">
+            <div class="question-number">Вопрос 5 из 7</div>
+            <h2 class="question-title">Кол-во сигарет</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(5)">
+                    Записать
+                </button>
+                <div class="status" id="status-5">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-5"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-5" placeholder="Например: 10 в день / не курю">
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(5)">Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion(5)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 6: Daily Routine -->
+        <div class="question-page" data-question="6">
+            <div class="question-number">Вопрос 6 из 7</div>
+            <h2 class="question-title">Как прошел ваш день?</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(6)">
+                    Записать
+                </button>
+                <div class="status" id="status-6">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-6"></div>
+            </div>
+
+            <input type="text" class="answer-input" id="answer-6" placeholder="Например: День прошел хорошо, чувствую себя нормально">
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(6)">Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion(6)">Далее</button>
+            </div>
+        </div>
+
+        <!-- Question 7: Medications -->
+        <div class="question-page" data-question="7">
+            <div class="question-number">Вопрос 7 из 7</div>
+            <h2 class="question-title">Какие таблетки вы пили?</h2>
+
+            <div class="recording-section">
+                <button class="record-button" onclick="toggleRecording(7)">
+                    Записать
+                </button>
+                <div class="status" id="status-7">Нажмите для записи ответа</div>
+                <div class="timer" id="timer-7"></div>
+            </div>
+
+            <div style="position: relative;">
+                <input type="text" class="answer-input" id="answer-7" placeholder="Начните вводить название препарата..." autocomplete="off" oninput="filterMedicaments(this.value)" onfocus="showMedicamentsList()">
+                <div id="medicaments-dropdown" class="medicaments-dropdown"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-back" onclick="prevQuestion(7)">Назад</button>
+                <button class="btn btn-submit" onclick="submitQuestionnaire()">Отправить</button>
+            </div>
+        </div>
+
+        <!-- Completion Page -->
+        <div class="question-page" id="completionPage">
+            <div class="completion-message">
+                <h2>✓ Анкета отправлена!</h2>
+                <p>Спасибо за заполнение медицинской анкеты.</p>
+
+                <div class="score-display" id="scoreDisplay" style="margin: 32px 0;">
+                    <div style="text-align: center; padding: 32px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+                        <div style="font-size: 0.875em; color: #64748b; margin-bottom: 16px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">Показатель Здоровья</div>
+                        <div style="font-size: 3.5em; font-weight: 600; color: #0ea5e9; letter-spacing: -0.025em;" id="scoreValue">--</div>
+                        <div style="font-size: 0.875em; color: #94a3b8; margin-top: 8px;">из 100</div>
+                        <div style="font-size: 1em; margin-top: 20px; color: #475569; line-height: 1.5;" id="scoreMessage"></div>
+                    </div>
+                </div>
+
+                <div class="summary" id="summaryContainer">
+                    <!-- Summary will be populated by JavaScript -->
+                </div>
+
+                <button class="btn btn-next" onclick="viewFeedback()" id="feedbackButton" style="width: 100%; margin-top: 20px;">
+                    Посмотреть Обратную Связь
+                </button>
+
+                <div id="feedbackSection" style="display: none; margin-top: 32px;">
+                    <h3 style="color: #0f172a; margin-bottom: 16px; font-size: 1.125em; font-weight: 600;">Рекомендации врача</h3>
+                    <div style="background: #f0f9ff; padding: 20px; border-radius: 8px; border: 1px solid #bae6fd; line-height: 1.7; color: #334155;">
+                        <div id="feedbackContent" style="white-space: pre-wrap;">Загрузка...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 7;
+        const answers = {};
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordingStartTime;
+        let timerInterval;
+        let activeRecording = null;
+        let currentResponseId = null;
+        let currentScore = null;
+        let medicamentsList = [];
+
+        const questions = {
+            1: "Укажите вес",
+            2: "Укажите ЧСС",
+            3: "Наличие отеков",
+            4: "Статус курения",
+            5: "Кол-во сигарет",
+            6: "Как прошел ваш день?",
+            7: "Какие таблетки вы пили?"
+        };
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Load medicaments list from API
+        async function loadMedicamentsList() {
+            try {
+                const response = await fetch('/get-medicaments');
+                const data = await response.json();
+                if (data.medicaments) {
+                    medicamentsList = data.medicaments;
+                    console.log(`Loaded ${medicamentsList.length} medicaments`);
+                }
+            } catch (error) {
+                console.error('Error loading medicaments:', error);
+            }
+        }
+
+        // Filter and show medicaments based on input
+        function filterMedicaments(value) {
+            const dropdown = document.getElementById('medicaments-dropdown');
+
+            // Get only the text after the last comma (current entry being typed)
+            const lastCommaIndex = value.lastIndexOf(',');
+            let currentEntry = value;
+
+            if (lastCommaIndex !== -1) {
+                currentEntry = value.substring(lastCommaIndex + 1).trim();
+            }
+
+            // If nothing is being typed, show all
+            if (!currentEntry || currentEntry === '') {
+                showMedicamentsList();
+                return;
+            }
+
+            // Filter based only on current entry, not the whole input
+            const filtered = medicamentsList.filter(med =>
+                med.toLowerCase().includes(currentEntry.toLowerCase())
+            );
+
+            displayMedicaments(filtered);
+        }
+
+        // Show all medicaments
+        function showMedicamentsList() {
+            displayMedicaments(medicamentsList);
+        }
+
+        // Display medicaments in dropdown
+        function displayMedicaments(meds) {
+            const dropdown = document.getElementById('medicaments-dropdown');
+
+            if (meds.length === 0) {
+                dropdown.innerHTML = '<div class="no-results">Препарат не найден</div>';
+                dropdown.classList.add('show');
+                return;
+            }
+
+            dropdown.innerHTML = meds.map(med =>
+                `<div class="medicament-item" onclick="selectMedicament('${med.replace(/'/g, "\\'")}')">${med}</div>`
+            ).join('');
+
+            dropdown.classList.add('show');
+        }
+
+        // Select a medicament from dropdown
+        function selectMedicament(medicament) {
+            const input = document.getElementById('answer-7');
+            const currentValue = input.value;
+
+            // Find the last comma position
+            const lastCommaIndex = currentValue.lastIndexOf(',');
+
+            // Get everything before the last comma (already selected medicines)
+            let previousEntries = '';
+            if (lastCommaIndex !== -1) {
+                previousEntries = currentValue.substring(0, lastCommaIndex + 1).trim();
+                if (previousEntries && !previousEntries.endsWith(',')) {
+                    previousEntries += ',';
+                }
+            }
+
+            // Build the new value: previous entries + new medicament + comma for next entry
+            if (previousEntries) {
+                input.value = previousEntries + ' ' + medicament + ', ';
+            } else {
+                input.value = medicament + ', ';
+            }
+
+            // Hide dropdown
+            document.getElementById('medicaments-dropdown').classList.remove('show');
+
+            // Focus back on input for next entry
+            input.focus();
+        }
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('medicaments-dropdown');
+            const input = document.getElementById('answer-7');
+
+            if (dropdown && input && !dropdown.contains(event.target) && event.target !== input) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Load medicaments on page load
+        window.addEventListener('load', () => {
+            loadMedicamentsList();
+        });
+
+        // Show question
+        function showQuestion(questionNum) {
+            document.querySelectorAll('.question-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelector(`[data-question="${questionNum}"]`).classList.add('active');
+            currentQuestion = questionNum;
+            updateProgress();
+        }
+
+        // Next question
+        function nextQuestion(questionNum) {
+            const answer = document.getElementById(`answer-${questionNum}`).value.trim();
+
+            if (!answer) {
+                showError('Пожалуйста, введите ответ или запишите его голосом');
+                return;
+            }
+
+            answers[questionNum] = answer;
+            hideError();
+
+            if (questionNum < totalQuestions) {
+                showQuestion(questionNum + 1);
+            }
+        }
+
+        // Previous question
+        function prevQuestion(questionNum) {
+            if (questionNum > 1) {
+                showQuestion(questionNum - 1);
+            }
+        }
+
+        // Toggle recording
+        async function toggleRecording(questionNum) {
+            if (activeRecording === questionNum) {
+                stopRecording(questionNum);
+            } else if (activeRecording === null) {
+                await startRecording(questionNum);
+            }
+        }
+
+        // Start recording
+        async function startRecording(questionNum) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                activeRecording = questionNum;
+
+                const button = document.querySelector(`[data-question="${questionNum}"] .record-button`);
+                const status = document.getElementById(`status-${questionNum}`);
+                const timer = document.getElementById(`timer-${questionNum}`);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    await sendAudioToServer(audioBlob, questionNum);
+                    stream.getTracks().forEach(track => track.stop());
+                    activeRecording = null;
+                };
+
+                mediaRecorder.start();
+                button.textContent = 'Остановить';
+                button.classList.add('recording');
+                status.textContent = 'Идет запись... Нажмите для остановки';
+
+                recordingStartTime = Date.now();
+                timerInterval = setInterval(() => {
+                    const elapsed = Date.now() - recordingStartTime;
+                    const seconds = Math.floor(elapsed / 1000);
+                    const milliseconds = Math.floor((elapsed % 1000) / 100);
+                    timer.textContent = `${seconds}.${milliseconds}s`;
+                }, 100);
+            } catch (error) {
+                console.error('Error accessing microphone:', error);
+                showError('Ошибка: Не удалось получить доступ к микрофону');
+            }
+        }
+
+        // Stop recording
+        function stopRecording(questionNum) {
+            const button = document.querySelector(`[data-question="${questionNum}"] .record-button`);
+            const status = document.getElementById(`status-${questionNum}`);
+            const timer = document.getElementById(`timer-${questionNum}`);
+
+            mediaRecorder.stop();
+            button.textContent = 'Записать';
+            button.classList.remove('recording');
+            status.textContent = 'Обработка...';
+            clearInterval(timerInterval);
+            timer.textContent = '';
+        }
+
+        // Send audio to server
+        async function sendAudioToServer(audioBlob, questionNum) {
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.wav');
+
+            const status = document.getElementById(`status-${questionNum}`);
+            const answerInput = document.getElementById(`answer-${questionNum}`);
+
+            status.innerHTML = '<div class="loading"></div> Распознавание...';
+
+            try {
+                const response = await fetch('/process-audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                answerInput.value = result.transcript;
+                status.textContent = 'Готово! Можете продолжить';
+                hideError();
+
+            } catch (error) {
+                console.error('Error:', error);
+                status.textContent = 'Ошибка распознавания';
+                showError(`Ошибка: ${error.message}`);
+            }
+        }
+
+        // Submit questionnaire
+        async function submitQuestionnaire() {
+            const answer6 = document.getElementById('answer-6').value.trim();
+            const answer7 = document.getElementById('answer-7').value.trim();
+
+            if (!answer6) {
+                showError('Пожалуйста, ответьте на вопрос 6: Как прошел ваш день?');
+                return;
+            }
+
+            if (!answer7) {
+                showError('Пожалуйста, ответьте на вопрос 7: Какие таблетки вы пили?');
+                return;
+            }
+
+            answers[6] = answer6;
+            answers[7] = answer7;
+
+            // Show loading state
+            const submitButton = document.querySelector('[data-question="7"] .btn-submit');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Отправка и анализ...';
+
+            try {
+                const response = await fetch('/submit-questionnaire', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ answers })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                // Store response ID and score
+                currentResponseId = result.response_id;
+                currentScore = result.score;
+
+                showCompletionPage();
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError(`Ошибка при отправке: ${error.message}`);
+                submitButton.disabled = false;
+                submitButton.textContent = 'Отправить';
+            }
+        }
+
+        // View AI feedback
+        async function viewFeedback() {
+            if (!currentResponseId) {
+                showError('Не удалось загрузить обратную связь');
+                return;
+            }
+
+            const feedbackButton = document.getElementById('feedbackButton');
+            const feedbackSection = document.getElementById('feedbackSection');
+            const feedbackContent = document.getElementById('feedbackContent');
+
+            // Show loading
+            feedbackButton.disabled = true;
+            feedbackButton.textContent = 'Загрузка...';
+            feedbackSection.style.display = 'block';
+            feedbackContent.innerHTML = '<div class="loading"></div> Получение обратной связи от AI...';
+
+            try {
+                const response = await fetch(`/get-feedback/${currentResponseId}`);
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                feedbackContent.textContent = result.feedback;
+                feedbackButton.style.display = 'none';
+
+            } catch (error) {
+                console.error('Error:', error);
+                feedbackContent.textContent = `Ошибка при загрузке обратной связи: ${error.message}`;
+                feedbackButton.disabled = false;
+                feedbackButton.textContent = 'Попробовать снова';
+            }
+        }
+
+        // Show completion page
+        function showCompletionPage() {
+            const summaryContainer = document.getElementById('summaryContainer');
+            const scoreValue = document.getElementById('scoreValue');
+            const scoreMessage = document.getElementById('scoreMessage');
+
+            // Display score
+            scoreValue.textContent = currentScore;
+
+            // Set score message based on value
+            if (currentScore <= 20) {
+                scoreMessage.textContent = '✓ Отличные показатели здоровья!';
+            } else if (currentScore <= 40) {
+                scoreMessage.textContent = '✓ Хорошие показатели, небольшие улучшения возможны';
+            } else if (currentScore <= 60) {
+                scoreMessage.textContent = '⚠ Умеренный риск, рекомендуются изменения';
+            } else if (currentScore <= 80) {
+                scoreMessage.textContent = '⚠ Повышенный риск, требуется внимание';
+            } else {
+                scoreMessage.textContent = '⚠ Высокий риск, необходима консультация врача';
+            }
+
+            // Display summary
+            let summaryHTML = '';
+            for (let i = 1; i <= totalQuestions; i++) {
+                summaryHTML += `
+                    <div class="summary-item">
+                        <div class="summary-label">${questions[i]}</div>
+                        <div class="summary-value">${answers[i]}</div>
+                    </div>
+                `;
+            }
+
+            summaryContainer.innerHTML = summaryHTML;
+
+            document.querySelectorAll('.question-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('completionPage').classList.add('active');
+
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        // Show error
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        // Hide error
+        function hideError() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.remove('show');
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
